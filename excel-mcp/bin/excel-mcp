@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Wrapper launcher for excel-mcp MCP server.
+set -euo pipefail
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="${SCRIPT_DIR%/bin}"
+cd "$PROJECT_ROOT"
+if [ ! -d .venv ]; then
+  echo "[excel-mcp] Creating virtual environment (.venv)" >&2
+  python3 -m venv .venv
+fi
+PYTHON=".venv/bin/python"
+if [ ! -x "$PYTHON" ]; then
+  echo "[excel-mcp] ERROR: venv python missing at $PYTHON" >&2
+  exit 1
+fi
+# shellcheck disable=SC1091
+. .venv/bin/activate
+"$PYTHON" - <<'PY'
+import sys, subprocess, importlib.util
+mods = ["pydantic", "openpyxl", "pandas", "jsonschema"]
+missing = [m for m in mods if importlib.util.find_spec(m) is None]
+if missing:
+    print("[excel-mcp] Installing missing deps: ", ','.join(missing), file=sys.stderr)
+    subprocess.check_call([sys.executable, "-m", "pip", "install", *missing])
+PY
+exec "$PYTHON" src/server.py "$@"

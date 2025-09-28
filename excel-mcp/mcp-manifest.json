@@ -1,0 +1,9 @@
+{
+  "name": "excel-mcp",
+  "version": "1.0.0",
+  "entry": "./bin/excel-mcp",
+  "protocolVersion": "2024-09-01",
+  "description": "Excel workbook tooling MCP server (read, write, compare, join, union).",
+  "keywords": ["excel", "mcp", "data", "pandas"],
+  "homepage": "https://example.com/excel-mcp"
+}
